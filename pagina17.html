@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>PRAE - I.E. Guillermo Niño Medina</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background:#f0f7f0; color:#1b3a1b; line-height:1.6; }
+
+  /* BANNER ANIMADO */
+  header.banner {
+    position:relative;
+    height:340px;
+    background: linear-gradient(120deg, #1b5e20, #43a047, #81c784, #a5d6a7);
+    background-size: 400% 400%;
+    animation: gradientMove 12s ease infinite;
+    color:white; text-align:center;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    overflow:hidden;
+  }
+  @keyframes gradientMove {
+    0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}
+  }
+  header.banner h1 {
+    font-size:2.6rem; text-shadow:2px 2px 6px rgba(0,0,0,.4);
+    animation: slideDown 1.5s ease;
+  }
+  header.banner p { font-size:1.2rem; margin-top:10px; animation: fadeIn 2.5s ease; }
+  @keyframes slideDown { from{transform:translateY(-60px); opacity:0} to{transform:translateY(0); opacity:1} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* Hojas flotantes */
+  .leaf {
+    position:absolute; font-size:28px; opacity:.7;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0%{transform: translateY(-50px) rotate(0deg); opacity:0}
+    20%{opacity:.8}
+    100%{transform: translateY(380px) rotate(360deg); opacity:0}
+  }
+
+  /* NAV con submenus */
+  nav.menu {
+    background:#2e7d32; position:sticky; top:0; z-index:100;
+    box-shadow:0 2px 8px rgba(0,0,0,.2);
+  }
+  nav.menu ul { list-style:none; display:flex; justify-content:center; flex-wrap:wrap; }
+  nav.menu li { position:relative; }
+  nav.menu a {
+    display:block; color:white; padding:14px 22px; text-decoration:none;
+    font-weight:600; transition: background .3s;
+  }
+  nav.menu a:hover { background:#1b5e20; }
+  nav.menu li ul {
+    display:none; position:absolute; top:100%; left:0;
+    background:#388e3c; min-width:220px; flex-direction:column;
+    box-shadow:0 4px 10px rgba(0,0,0,.3);
+  }
+  nav.menu li:hover > ul { display:flex; }
+  nav.menu li ul li a { padding:10px 18px; font-weight:400; }
+  nav.menu li ul li a:hover { background:#2e7d32; }
+
+  main { max-width:1100px; margin:30px auto; padding:0 20px; }
+  section { background:white; padding:30px; margin-bottom:25px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.08); scroll-margin-top:70px; }
+  h2 { color:#2e7d32; border-bottom:3px solid #81c784; padding-bottom:8px; margin-bottom:15px; }
+  h3 { color:#1b5e20; margin:15px 0 8px; }
+  p { margin-bottom:10px; text-align:justify; }
+  ul.lista { margin-left:25px; }
+
+  /* GALERIA */
+  .galeria { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:15px; }
+  .galeria figure {
+    overflow:hidden; border-radius:10px; cursor:pointer;
+    box-shadow:0 3px 8px rgba(0,0,0,.15); position:relative;
+  }
+  .galeria img { width:100%; height:180px; object-fit:cover; transition: transform .5s; display:block; }
+  .galeria figure:hover img { transform:scale(1.1); }
+  .galeria figcaption {
+    position:absolute; bottom:0; left:0; right:0;
+    background:rgba(46,125,50,.85); color:white; padding:6px; text-align:center;
+    font-size:.9rem; transform:translateY(100%); transition: transform .3s;
+  }
+  .galeria figure:hover figcaption { transform:translateY(0); }
+
+  /* Modal galeria */
+  .modal {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.85);
+    z-index:200; justify-content:center; align-items:center;
+  }
+  .modal.activo { display:flex; }
+  .modal img { max-width:90%; max-height:90%; border-radius:8px; }
+  .modal span { position:absolute; top:20px; right:30px; color:white; font-size:40px; cursor:pointer; }
+
+  /* ENLACES */
+  .enlaces { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .enlaces div ul { list-style:none; }
+  .enlaces a { color:#2e7d32; text-decoration:none; font-weight:600; }
+  .enlaces a:hover { text-decoration:underline; color:#1b5e20; }
+  .enlaces a::before { content:"🌿 "; }
+
+  /* FORMULARIO */
+  form { display:grid; gap:12px; max-width:600px; }
+  form label { font-weight:600; color:#1b5e20; }
+  form input, form select, form textarea {
+    padding:10px; border:2px solid #c8e6c9; border-radius:6px;
+    font-size:1rem; transition: border .3s;
+  }
+  form input:focus, form select:focus, form textarea:focus { outline:none; border-color:#2e7d32; }
+  form button {
+    background:#2e7d32; color:white; border:none; padding:12px; border-radius:6px;
+    font-size:1rem; font-weight:600; cursor:pointer; transition: background .3s;
+  }
+  form button:hover { background:#1b5e20; }
+  .msg { padding:10px; border-radius:6px; margin-top:10px; display:none; }
+  .msg.ok { background:#c8e6c9; color:#1b5e20; display:block; }
+  .msg.err { background:#ffcdd2; color:#b71c1c; display:block; }
+
+  table { width:100%; border-collapse:collapse; margin-top:15px; }
+  table th, table td { padding:8px; border:1px solid #c8e6c9; text-align:left; font-size:.9rem; }
+  table th { background:#2e7d32; color:white; }
+  table tr:nth-child(even) { background:#f0f7f0; }
+
+  footer {
+    background:#1b5e20; color:white; text-align:center; padding:20px; margin-top:30px;
+  }
+  footer a { color:#a5d6a7; }
+
+  @media(max-width:700px){
+    nav.menu ul { flex-direction:column; }
+    nav.menu li ul { position:static; }
+    .enlaces { grid-template-columns:1fr; }
+    header.banner h1 { font-size:1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="banner">
+  <div class="leaf" style="left:5%; animation-duration:8s;">🍃</div>
+  <div class="leaf" style="left:20%; animation-duration:11s; animation-delay:2s;">🌿</div>
+  <div class="leaf" style="left:40%; animation-duration:9s; animation-delay:4s;">🍂</div>
+  <div class="leaf" style="left:60%; animation-duration:13s; animation-delay:1s;">🍃</div>
+  <div class="leaf" style="left:80%; animation-duration:10s; animation-delay:3s;">🌱</div>
+  <div class="leaf" style="left:92%; animation-duration:12s; animation-delay:5s;">🌿</div>
+  <h1>🌍 PRAE - Cultura Ecológica</h1>
+  <p>Institución Educativa Guillermo Niño Medina · Villavicencio - Meta.</p>
+  <p><em>"Reduce tu Huella Ecológica, contribuye al Cambio"</em></p>
+</header>
+
+<nav class="menu">
+  <ul>
+    <li><a href="#inicio">Inicio</a></li>
+    <li><a href="#proyecto">Proyecto ▾</a>
+      <ul>
+        <li><a href="#justificacion">Justificación</a></li>
+        <li><a href="#antecedentes">Antecedentes</a></li>
+        <li><a href="#objetivos">Objetivos</a></li>
+      </ul>
+    </li>
+    <li><a href="#programas">Programas ▾</a>
+      <ul>
+        <li><a href="#cambio">Cambio Climático</a></li>
+        <li><a href="#papel">Cero Papel</a></li>
+        <li><a href="#residuos">Gestión de Residuos</a></li>
+        <li><a href="#orden">Orden y Limpieza</a></li>
+      </ul>
+    </li>
+    <li><a href="#actividades">Actividades ▾</a>
+      <ul>
+        <li><a href="#capacitaciones">Capacitaciones</a></li>
+        <li><a href="#reforestacion">Reforestación</a></li>
+        <li><a href="#patrulla">Patrulla Ecológica</a></li>
+      </ul>
+    </li>
+    <li><a href="#galeria">Galería</a></li>
+    <li><a href="#enlaces">Enlaces</a></li>
+    <li><a href="#registro">Registro</a></li>
+  </ul>
+</nav>
+
+<main>
+  <section id="inicio">
+    <h2>Bienvenidos</h2>
+    <p>Esta página presenta el Proyecto Ambiental Escolar (PRAE) <strong>"Hacia una cultura ecológica para la preservación de la vida"</strong> de la Institución Educativa Guillermo Niño Medina, municipio de Villavicencio - Meta. Su objetivo es generar conciencia y hábitos sostenibles en toda la comunidad educativa.</p>
+  </section>
+
+  <section id="proyecto">
+    <h2>El Proyecto</h2>
+    <h3 id="justificacion">Justificación</h3>
+    <p>La I. E. Guillermo Niño Medina desde ya hace varios años ha venido desarrollando actividades que permita crear conciencia sobre la conservación, protección y mejoramiento del    ambiente, mediante el manejo de los residuos sólidos, entre otros; sin embargo, se ve la importancia de complementar y fortalecer el PRAE con actividades que sensibilicen a la comunidad educativa.</p>
+    <p>Desde décadas atrás, el deterioro ambiental ha motivado movimientos mundiales y nacionales. En Colombia, el Decreto 1743 de 1994 exige a las instituciones educativas planear y ejecutar propuestas que concienticen sobre las problemáticas ambientales generadas por nuestro estilo de vida.</p>
+    <h3 id="antecedentes">Antecedentes</h3>
+    <p>Siendo el plantel educativo el centro de una zona natural conformada por el humedal El Cachirre y rodeada por el Caño La Cuerera, es necesario establecer mecanismos de conocimiento y preservación de esta área para que la comunidad Educativa goce de un ambiente sano..</p>
+    <h3 id="objetivos">Objetivos</h3>
+    <p><strong>General:</strong> Articular el Proyecto Ambiental Escolar (PRAE) de la I. E. Guillermo Niño Medina, mediante la integración de actividades curriculares de forma transversal a las distintas áreas del conocimiento para la formación de personas con una conciencia ambiental..</p>
+    <ul class="lista">
+      <li>Sensibilizar a la comunidad educativa en la problemática generada por la eliminación indiscriminada de residuos sólidos.</li>
+      <li>Diseñar y aplicar un programa de educación ambiental.</li>
+      <li>Fomentar en los estudiantes hábitos de cuidados, compromiso y respeto hacia el humedal generando cultura ambiental.</li>
+      <li>Concienciar sobre la necesidad de proteger y conservar el medio ambiente.</li>
+    </ul>
+  </section>
+
+  <section id="programas">
+    <h2>Programas Ambientales</h2>
+    <h3 id="cambio">🌡️ Cambio Climático</h3>
+    <p>Acciones para reducir la huella de carbono y mitigar los efectos del calentamiento global.</p>
+    <h3 id="papel">📄 Cero Papel</h3>
+    <p>Información digital, no imprimir. Reutiliza hojas y clasifica el papel adecuadamente.</p>
+    <h3 id="residuos">♻️ Gestión de Residuos</h3>
+    <p>Clasifica papel, cartón y plástico. Trae tu vaso reutilizable y evita pitillos desechables.</p>
+    <h3 id="orden">🧹 Orden y Limpieza</h3>
+    <p>Ordena tu puesto, no acumules elementos innecesarios y limpia al iniciar y terminar la jornada.</p>
+  </section>
+
+  <section id="actividades">
+    <h2>Actividades</h2>
+    <h3 id="capacitaciones">Capacitaciones</h3>
+    <p>Talleres y charlas sobre cultura, biodiversidad y conservación, una por periodo académico.</p>
+    <h3 id="Rincón ecológico ">Rincón ecológico </h3>
+    <p>Crear un espacio en el aula utilizando diferentes tipos de recipiente que conlleven a reducir la cantidad de residuos sólidos utilizando la metodología de las 3R (Reducir, Reutilizar y Reciclar).</p>
+    <h3 id="patrulla">Patrulla Ecológica</h3>
+    <p>Conformación del comité ambiental y socialización permanente del PRAE en aulas.</p>
+  </section>
+
+  <section id="galeria">
+    <h2>Galería de Fotos</h2>
+    <div class="galeria">
+      <figure onclick="abrirModal(this)"><img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400" alt="Naturaleza"><figcaption>Conservación natural</figcaption></figure>
+      <figure onclick="abrirModal(this)"><img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=400" alt="Reforestación"><figcaption>Reforestación</figcaption></figure>
+      <figure onclick="abrirModal(this)"><img src="https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?w=400" alt="Reciclaje"><figcaption>Reciclaje</figcaption></figure>
+      <figure onclick="abrirModal(this)"><img src="https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400" alt="Bosque"><figcaption>Bosque tropical</figcaption></figure>
+      <figure onclick="abrirModal(this)"><img src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=400" alt="Río"><figcaption>Río El Zulia</figcaption></figure>
+      <figure onclick="abrirModal(this)"><img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400" alt="Árboles"><figcaption>Vivero escolar</figcaption></figure>
+    </div>
+  </section>
+
+  <div class="modal" id="modal" onclick="cerrarModal()">
+    <span>&times;</span>
+    <img id="modalImg" src="" alt="">
+  </div>
+
+  <section id="enlaces">
+    <h2>Enlaces de Interés</h2>
+    <div class="enlaces">
+      <div>
+        <h3>Enlaces Internos</h3>
+        <ul>
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#objetivos">Objetivos del PRAE</a></li>
+          <li><a href="#galeria">Galería de fotos</a></li>
+          <li><a href="#registro">Formulario de registro</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Enlaces Externos</h3>
+        <ul>
+          <li><a href="https://www.minambiente.gov.co" target="_blank" rel="noopener">Ministerio de Ambiente</a></li>
+          <li><a href="https://www.mineducacion.gov.co" target="_blank" rel="noopener">Ministerio de Educación</a></li>
+          <li><a href="https://www.un.org/sustainabledevelopment/es/" target="_blank" rel="noopener">ODS - ONU</a></li>
+          <li><a href="https://www.wwf.org.co" target="_blank" rel="noopener">WWF Colombia</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="registro">
+    <h2>Registro de Visitantes</h2>
+    <p>Déjanos tus datos y un comentario sobre el proyecto. Tu información se guardará en la base de datos local (navegador).</p>
+    <form id="formVisitante" onsubmit="registrar(event)">
+      <label>Nombre completo *</label>
+      <input type="text" id="nombre" required maxlength="80">
+      <label>Correo electrónico *</label>
+      <input type="email" id="correo" required maxlength="100">
+      <label>Rol</label>
+      <select id="rol">
+        <option>Estudiante</option><option>Docente</option><option>Padre de familia</option><option>Visitante</option>
+      </select>
+      <label>Comentario</label>
+      <textarea id="comentario" rows="3" maxlength="300"></textarea>
+      <button type="submit">📝 Registrarme</button>
+      <div class="msg" id="msg"></div>
+    </form>
+
+    <h3 style="margin-top:25px;">Base de Datos de Visitantes (<span id="contador">0</span>)</h3>
+    <table id="tablaVisitantes">
+      <thead><tr><th>#</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Comentario</th><th>Fecha</th><th>Acción</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button onclick="limpiarBD()" style="margin-top:15px; background:#b71c1c; color:white; border:none; padding:10px 16px; border-radius:6px; cursor:pointer;">🗑️ Vaciar Base de Datos</button>
+  </section>
+</main>
+
+<footer>
+  <p>© 2020 I.E. Colegio Marco Fidel Suárez - El Zulia · PRAE</p>
+  <p>¡MÁS VALE LLEGAR A SER QUE HABER NACIDO SIENDO!</p>
+</footer>
+
+<script>
+  // Scroll suave en menu
+  document.querySelectorAll('nav.menu a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const dest = document.querySelector(a.getAttribute('href'));
+      if (dest) { e.preventDefault(); dest.scrollIntoView({behavior:'smooth'}); }
+    });
+  });
+
+  // Modal galería
+  function abrirModal(fig){
+    const img = fig.querySelector('img');
+    document.getElementById('modalImg').src = img.src;
+    document.getElementById('modal').classList.add('activo');
+  }
+  function cerrarModal(){
+    document.getElementById('modal').classList.remove('activo');
+  }
+
+  // Base de datos en localStorage
+  const DB_KEY = 'visitantes_prae';
+  function getDB(){ return JSON.parse(localStorage.getItem(DB_KEY) || '[]'); }
+  function setDB(d){ localStorage.setItem(DB_KEY, JSON.stringify(d)); }
+
+  function registrar(e){
+    e.preventDefault();
+    const nombre = document.getElementById('nombre').value.trim();
+    const correo = document.getElementById('correo').value.trim();
+    const rol = document.getElementById('rol').value;
+    const comentario = document.getElementById('comentario').value.trim();
+    const msg = document.getElementById('msg');
+
+    if (nombre.length < 3) { msg.className='msg err'; msg.textContent='Nombre demasiado corto.'; return; }
+    if (!/^\S+@\S+\.\S+$/.test(correo)) { msg.className='msg err'; msg.textContent='Correo inválido.'; return; }
+
+    const db = getDB();
+    db.push({ nombre, correo, rol, comentario, fecha: new Date().toLocaleString('es-CO') });
+    setDB(db);
+    msg.className='msg ok'; msg.textContent='✅ ¡Registro guardado con éxito!';
+    document.getElementById('formVisitante').reset();
+    pintarTabla();
+  }
+
+  function pintarTabla(){
+    const db = getDB();
+    const tb = document.querySelector('#tablaVisitantes tbody');
+    tb.innerHTML = '';
+    db.forEach((v,i) => {
+      tb.innerHTML += `<tr>
+        <td>${i+1}</td><td>${escapar(v.nombre)}</td><td>${escapar(v.correo)}</td>
+        <td>${escapar(v.rol)}</td><td>${escapar(v.comentario||'-')}</td><td>${v.fecha}</td>
+        <td><button onclick="eliminar(${i})" style="background:#c62828;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;">X</button></td>
+      </tr>`;
+    });
+    document.getElementById('contador').textContent = db.length;
+  }
+  function escapar(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function eliminar(i){
+    const db = getDB(); db.splice(i,1); setDB(db); pintarTabla();
+  }
+  function limpiarBD(){
+    if (confirm('¿Vaciar toda la base de datos?')) { localStorage.removeItem(DB_KEY); pintarTabla(); }
+  }
+  pintarTabla();
+</script>
+</body>
+</html>
